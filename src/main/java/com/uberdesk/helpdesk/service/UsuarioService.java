@@ -78,4 +78,12 @@ public class UsuarioService {
         Usuario obj = findById(id);
         repository.deleteById(id);
     }
+
+    /**
+     * Busca um usuário pelo e-mail.
+     * Se não encontrar no banco, retorna null para o ChamadoService decidir o fallback.
+     */
+    public Optional<Usuario> findByEmail(String email) {
+        return repository.findByEmail(email);
+    }
 }

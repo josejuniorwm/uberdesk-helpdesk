@@ -126,6 +126,43 @@ public class ChamadoService {
             // Manda o banco apagar
             repository.delete(obj);
         }
+    /**
+     * 10. CRIAR CHAMADO VIA E-MAIL (IMAP)
+     * Chamado automaticamente pelo EmailTicketService quando chega um e-mail não lido.
+     */
+    public Chamado criarChamadoPorEmail(String emailRemetente, String assunto, String corpo) {
+        // 1. Tenta encontrar o cliente pelo e-mail de quem enviou
+        Optional<Usuario> clienteOpt = usuarioService.findByEmail(emailRemetente);
+
+        Usuario cliente;
+        String observacoesFinais = corpo;
+
+        if (clienteOpt.isPresent()) {
+            // Cliente já existe no banco
+            cliente = clienteOpt.get();
+        } else {
+            // Fallback: se o remetente não for cadastrado, vincula a um cliente padrão (ajuste o ID conforme seu banco)
+            // e grava o e-mail real no topo das observações para o técnico saber a quem responder
+            cliente = usuarioService.findById(2L);
+            observacoesFinais = "[Remetente externo: " + emailRemetente + "]\n\n" + corpo;
+        }
+
+        // 2. Define um técnico padrão de triagem (ajuste o ID conforme o técnico padrão no seu banco)
+        Usuario tecnicoPadrao = usuarioService.findById(1L);
+
+        // 3. Monta a entidade Chamado
+        Chamado chamado = new Chamado();
+        chamado.setTitulo(assunto);
+        chamado.setObservacoes(observacoesFinais);
+        chamado.setCliente(cliente);
+        chamado.setTecnico(tecnicoPadrao);
+
+        // 4. Define Status e Prioridade iniciais (ajuste os índices conforme a ordem dos seus Enums)
+        chamado.setStatus(Status.values()[0]);         // ex: ABERTO
+        chamado.setPrioridade(Prioridade.values()[1]); // ex: MEDIA
+
+        return repository.save(chamado);
+    }
 
     }
 
